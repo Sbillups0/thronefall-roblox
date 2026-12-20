@@ -1,9 +1,13 @@
 --!strict
 -- HudController: Minimal M1 HUD: phase/night, gold, Keep HP, enemies left, ready button + co-op timer, result, toasts.
 -- Renders server MatchState snapshots only; sends ReadyForNight intent.
+-- Ready up: hold N / gamepad Y for READY_HOLD seconds, click the button, or hold the Keep's prompt (server-side).
 local Players = game:GetService("Players")
+local ContextActionService = game:GetService("ContextActionService")
 local RunService = game:GetService("RunService")
 local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
+
+local READY_HOLD = 0.6
 
 local HudController = {}
 
@@ -11,6 +15,9 @@ local player = Players.LocalPlayer
 local state: { [string]: any } = {}
 local top: TextLabel
 local readyButton: TextButton
+local readyFill: Frame
+local holdStart: number? -- os.clock() when the ready key went down
+local sentReady = false -- one intent per hold
 local result: TextLabel
 local toast: TextLabel
 local toastToken = 0
@@ -51,7 +58,15 @@ function HudController:Init(_registry: { [string]: any })
 	readyButton.TextColor3 = Color3.new(1, 1, 1)
 	readyButton.Font = Enum.Font.GothamBold
 	readyButton.TextSize = 18
+	readyButton.ZIndex = 2
 	readyButton.Parent = gui
+	readyFill = Instance.new("Frame")
+	readyFill.Name = "Fill"
+	readyFill.Size = UDim2.fromScale(0, 1)
+	readyFill.BackgroundColor3 = Color3.fromRGB(150, 110, 255)
+	readyFill.BorderSizePixel = 0
+	readyFill.ZIndex = 1
+	readyFill.Parent = readyButton
 	readyButton.Activated:Connect(function()
 		Net.event("ReadyForNight"):FireServer()
 	end)
@@ -98,7 +113,7 @@ function HudController:_render()
 
 	readyButton.Visible = s.Phase == "Day"
 	local isReady = table.find(s.ReadyIds, player.UserId) ~= nil
-	local text = if isReady then "Waiting for others" else "Ready for Night"
+	local text = if isReady then "Waiting for others" else "Start Night [hold N]"
 	if s.PlayerCount > 1 then
 		text ..= ` ({#s.ReadyIds}/{s.PlayerCount})`
 	end
@@ -119,8 +134,30 @@ function HudController:Start()
 			self:Toast(msg)
 		end
 	end)
+	ContextActionService:BindAction("ReadyForNight", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			holdStart = os.clock()
+			sentReady = false
+		elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
+			holdStart = nil
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.N, Enum.KeyCode.ButtonY)
+
 	local acc = 0
-	RunService.Heartbeat:Connect(function(dt) -- countdown refresh
+	RunService.Heartbeat:Connect(function(dt)
+		local canReady = state.Phase == "Day" and not table.find(state.ReadyIds or {}, player.UserId)
+		local progress = if holdStart
+				and canReady
+				and not sentReady
+			then math.min(1, (os.clock() - holdStart) / READY_HOLD)
+			else 0
+		readyFill.Size = UDim2.fromScale(progress, 1)
+		if progress >= 1 then
+			sentReady = true
+			Net.event("ReadyForNight"):FireServer()
+		end
+		-- countdown refresh
 		acc += dt
 		if acc >= 0.25 and state.ReadyDeadline then
 			acc = 0

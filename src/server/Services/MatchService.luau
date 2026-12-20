@@ -12,6 +12,7 @@ local RemoteGuard = require(script.Parent.Parent.Util.RemoteGuard)
 export type Phase = "Day" | "Night" | "Won" | "Lost"
 
 local READY_TIMEOUT = 60
+local KEEP_PROMPT_HOLD = 1 -- seconds; hold the Keep prompt to ready up
 local DEFAULT_KEEP_HEALTH = 500
 local BROADCAST_INTERVAL = 0.1
 
@@ -26,6 +27,7 @@ local ready: { [Player]: boolean } = {}
 local readyDeadline: number? -- server time (GetServerTimeNow)
 local phaseToken = 0 -- invalidates pending ready timers
 local keep: Instance?
+local keepPrompt: ProximityPrompt?
 local dirty = true
 local matchState: RemoteEvent
 
@@ -107,6 +109,29 @@ function MatchService:_registerKeep()
 			dirty = true
 		end,
 	})
+
+	-- Server-side prompt: Triggered gives an authenticated player, so no remote is involved.
+	local anchor = if keep:IsA("Model") then keep.PrimaryPart else keep
+	if anchor and anchor:IsA("BasePart") then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "ReadyPrompt"
+		prompt.ActionText = "Start Night"
+		prompt.ObjectText = "Keep"
+		prompt.HoldDuration = KEEP_PROMPT_HOLD
+		prompt.MaxActivationDistance = 20
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = anchor
+		prompt.Triggered:Connect(function(player)
+			self:_onReady(player)
+		end)
+		keepPrompt = prompt
+	end
+end
+
+function MatchService:_setPromptEnabled(enabled: boolean)
+	if keepPrompt then
+		keepPrompt.Enabled = enabled
+	end
 end
 
 function MatchService:_beginDay(first: boolean)
@@ -114,6 +139,7 @@ function MatchService:_beginDay(first: boolean)
 	phase = "Day"
 	table.clear(ready)
 	readyDeadline = nil
+	self:_setPromptEnabled(true)
 	if first then
 		services.EconomyService:Reset(level.StartingGold)
 	else
@@ -165,6 +191,7 @@ function MatchService:_beginNight()
 	phase = "Night"
 	night += 1
 	readyDeadline = nil
+	self:_setPromptEnabled(false)
 	dirty = true
 	services.WaveService:StartNight(levelId, night, self:GetPlayerCount())
 	services.HeroService:OnNight()
@@ -189,6 +216,7 @@ function MatchService:_endMatch(won: boolean)
 	phaseToken += 1
 	phase = if won then "Won" else "Lost"
 	readyDeadline = nil
+	self:_setPromptEnabled(false)
 	services.WaveService:Clear()
 	dirty = true
 end
