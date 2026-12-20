@@ -1,0 +1,777 @@
+{
+	"ClassName": "Model",
+	"Children": [
+		{
+			"Name": "Ground",
+			"ClassName": "Part",
+			"Properties": {
+				"Anchored": true,
+				"Size": [320, 1, 320],
+				"CFrame": [0, -0.4, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+				"Color": [0.35, 0.55, 0.3],
+				"CanCollide": true,
+				"Transparency": 0.0,
+				"TopSurface": {
+					"Enum": 0
+				},
+				"BottomSurface": {
+					"Enum": 0
+				},
+				"Material": {
+					"Enum": 1280
+				}
+			}
+		},
+		{
+			"Name": "Keep",
+			"ClassName": "Part",
+			"Properties": {
+				"Anchored": true,
+				"Size": [14, 16, 14],
+				"CFrame": [0, 8.1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+				"Color": [0.6, 0.6, 0.65],
+				"CanCollide": true,
+				"Transparency": 0.0,
+				"TopSurface": {
+					"Enum": 0
+				},
+				"BottomSurface": {
+					"Enum": 0
+				},
+				"Tags": [
+					"Keep"
+				],
+				"Attributes": {
+					"MaxHealth": {
+						"Float64": 500
+					}
+				}
+			}
+		},
+		{
+			"Name": "Spawn",
+			"ClassName": "SpawnLocation",
+			"Properties": {
+				"Anchored": true,
+				"Size": [6, 1, 6],
+				"CFrame": [0, 0.6, 35, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+				"Color": [0.3, 0.3, 0.8],
+				"CanCollide": true,
+				"Transparency": 0.0,
+				"TopSurface": {
+					"Enum": 0
+				},
+				"BottomSurface": {
+					"Enum": 0
+				}
+			}
+		},
+		{
+			"Name": "Lanes",
+			"ClassName": "Folder",
+			"Children": [
+				{
+					"Name": "North_1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [-20, 0.6, -140, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_North"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 1
+							}
+						}
+					}
+				},
+				{
+					"Name": "North_2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [-20, 0.6, -90, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_North"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 2
+							}
+						}
+					}
+				},
+				{
+					"Name": "North_3",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [10, 0.6, -60, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_North"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 3
+							}
+						}
+					}
+				},
+				{
+					"Name": "North_4",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [0, 0.6, -30, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_North"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 4
+							}
+						}
+					}
+				},
+				{
+					"Name": "North_Path1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 56.0],
+						"CFrame": [-20.0, 0.13, -115.0, -1.0, 0, -0.0, 0, 1, 0, 0.0, 0, -1.0],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "North_Path2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 48.42640687119285],
+						"CFrame": [-5.0, 0.13, -75.0, -0.7071067811865475, 0, -0.7071067811865475, 0, 1, 0, 0.7071067811865475, 0, -0.7071067811865475],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "North_Path3",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 37.622776601683796],
+						"CFrame": [5.0, 0.13, -45.0, -0.9486832980505138, 0, 0.31622776601683794, 0, 1, 0, -0.31622776601683794, 0, -0.9486832980505138],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "North_Path4",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 36.0],
+						"CFrame": [0.0, 0.13, -15.0, -1.0, 0, -0.0, 0, 1, 0, 0.0, 0, -1.0],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "East_1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [140, 0.6, 15, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_East"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 1
+							}
+						}
+					}
+				},
+				{
+					"Name": "East_2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [90, 0.6, 15, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_East"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 2
+							}
+						}
+					}
+				},
+				{
+					"Name": "East_3",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [60, 0.6, -10, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_East"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 3
+							}
+						}
+					}
+				},
+				{
+					"Name": "East_4",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [1, 1, 1],
+						"CFrame": [30, 0.6, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [1, 0, 0],
+						"CanCollide": false,
+						"Transparency": 1,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"Lane_East"
+						],
+						"Attributes": {
+							"Order": {
+								"Float64": 4
+							}
+						}
+					}
+				},
+				{
+					"Name": "East_Path1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 56.0],
+						"CFrame": [115.0, 0.13, 15.0, -0.0, 0, 1.0, 0, 1, 0, -1.0, 0, -0.0],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "East_Path2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 45.05124837953327],
+						"CFrame": [75.0, 0.13, 2.5, 0.6401843996644799, 0, 0.7682212795973759, 0, 1, 0, -0.7682212795973759, 0, 0.6401843996644799],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "East_Path3",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 37.622776601683796],
+						"CFrame": [45.0, 0.13, -5.0, -0.31622776601683794, 0, 0.9486832980505138, 0, 1, 0, -0.9486832980505138, 0, -0.31622776601683794],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				},
+				{
+					"Name": "East_Path4",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [6, 0.05, 36.0],
+						"CFrame": [15.0, 0.13, 0.0, -0.0, 0, 1.0, 0, 1, 0, -1.0, 0, -0.0],
+						"Color": [0.55, 0.42, 0.28],
+						"CanCollide": false,
+						"Transparency": 0.0,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Material": {
+							"Enum": 1376
+						}
+					}
+				}
+			]
+		},
+		{
+			"Name": "BuildSpots",
+			"ClassName": "Folder",
+			"Children": [
+				{
+					"Name": "N_Wall",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [3, 0.6, -38, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.55, 0.55, 0.55],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "N_Wall"
+							},
+							"Categories": {
+								"String": "Wall"
+							}
+						}
+					}
+				},
+				{
+					"Name": "E_Wall",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [40, 0.6, -3, 0, 0, 1, 0, 1, 0, -1, 0, 0],
+						"Color": [0.55, 0.55, 0.55],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "E_Wall"
+							},
+							"Categories": {
+								"String": "Wall"
+							}
+						}
+					}
+				},
+				{
+					"Name": "N_Tower1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [-35, 0.6, -75, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.75, 0.6, 0.4],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "N_Tower1"
+							},
+							"Categories": {
+								"String": "Tower"
+							}
+						}
+					}
+				},
+				{
+					"Name": "N_Tower2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [25, 0.6, -45, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.75, 0.6, 0.4],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "N_Tower2"
+							},
+							"Categories": {
+								"String": "Tower"
+							}
+						}
+					}
+				},
+				{
+					"Name": "E_Tower1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [75, 0.6, 20, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.75, 0.6, 0.4],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "E_Tower1"
+							},
+							"Categories": {
+								"String": "Tower"
+							}
+						}
+					}
+				},
+				{
+					"Name": "E_Tower2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [50, 0.6, 15, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.75, 0.6, 0.4],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "E_Tower2"
+							},
+							"Categories": {
+								"String": "Tower"
+							}
+						}
+					}
+				},
+				{
+					"Name": "K_West",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [-18, 0.6, -15, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.75, 0.6, 0.4],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "K_West"
+							},
+							"Categories": {
+								"String": "Tower,Barracks"
+							}
+						}
+					}
+				},
+				{
+					"Name": "K_East",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [18, 0.6, 18, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.75, 0.6, 0.4],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "K_East"
+							},
+							"Categories": {
+								"String": "Tower,Barracks"
+							}
+						}
+					}
+				},
+				{
+					"Name": "Farm1",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [-30, 0.6, 20, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.55, 0.75, 0.35],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "Farm1"
+							},
+							"Categories": {
+								"String": "Economy"
+							}
+						}
+					}
+				},
+				{
+					"Name": "Farm2",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [-45, 0.6, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.55, 0.75, 0.35],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "Farm2"
+							},
+							"Categories": {
+								"String": "Economy"
+							}
+						}
+					}
+				},
+				{
+					"Name": "Farm3",
+					"ClassName": "Part",
+					"Properties": {
+						"Anchored": true,
+						"Size": [10, 1, 10],
+						"CFrame": [30, 0.6, 38, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+						"Color": [0.55, 0.75, 0.35],
+						"CanCollide": true,
+						"Transparency": 0.3,
+						"TopSurface": {
+							"Enum": 0
+						},
+						"BottomSurface": {
+							"Enum": 0
+						},
+						"Tags": [
+							"BuildSpot"
+						],
+						"Attributes": {
+							"SpotId": {
+								"String": "Farm3"
+							},
+							"Categories": {
+								"String": "Economy"
+							}
+						}
+					}
+				}
+			]
+		}
+	]
+}

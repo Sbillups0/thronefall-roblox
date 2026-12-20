@@ -1,13 +1,215 @@
 --!strict
--- MatchService: Owns per-match state (players, level, day/night phase, shared gold, scaling by player count). One match per server.
+-- MatchService: One match per server. Owns level, day/night phase, ready-up, win/lose, and the MatchState broadcast.
+-- Day ends when every player sent ReadyForNight; in co-op the first ready starts a READY_TIMEOUT countdown.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Levels = require(Shared.Config.Levels)
+local Scaling = require(Shared.Config.Scaling)
+local Net = require(Shared.Net)
+local RemoteGuard = require(script.Parent.Parent.Util.RemoteGuard)
+
+export type Phase = "Day" | "Night" | "Won" | "Lost"
+
+local READY_TIMEOUT = 60
+local DEFAULT_KEEP_HEALTH = 500
+local BROADCAST_INTERVAL = 0.1
+
 local MatchService = {}
 
 local services: { [string]: any }
+local levelId: string
+local level: any
+local phase: Phase = "Day"
+local night = 0 -- nights started so far
+local ready: { [Player]: boolean } = {}
+local readyDeadline: number? -- server time (GetServerTimeNow)
+local phaseToken = 0 -- invalidates pending ready timers
+local keep: Instance?
+local dirty = true
+local matchState: RemoteEvent
 
 function MatchService:Init(registry: { [string]: any })
 	services = registry
+	local attr = workspace:GetAttribute("LevelId")
+	levelId = if type(attr) == "string" and Levels[attr] then attr else "Meadow"
+	level = Levels[levelId]
 end
 
-function MatchService:Start() end
+function MatchService:Start()
+	matchState = Net.event("MatchState")
+	self:_registerKeep()
+
+	RemoteGuard.on("ReadyForNight", { args = {}, rate = 1, burst = 3 }, function(player)
+		self:_onReady(player)
+	end)
+	Players.PlayerAdded:Connect(function()
+		dirty = true
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		ready[player] = nil
+		dirty = true
+		task.defer(function()
+			self:_checkReady()
+		end)
+	end)
+
+	self:_beginDay(true)
+	while true do
+		task.wait(BROADCAST_INTERVAL)
+		if dirty then
+			dirty = false
+			self:_broadcast()
+		end
+	end
+end
+
+-- Queries ----------------------------------------------------------------
+
+function MatchService:GetLevelId(): string
+	return levelId
+end
+
+function MatchService:GetPhase(): Phase
+	return phase
+end
+
+function MatchService:GetKeep(): Instance?
+	return keep
+end
+
+function MatchService:GetPlayerCount(): number
+	return math.clamp(#Players:GetPlayers(), 1, #Scaling.EnemyHealthMult)
+end
+
+function MatchService:MarkDirty()
+	dirty = true
+end
+
+-- Phase flow -------------------------------------------------------------
+
+function MatchService:_registerKeep()
+	local tagged = CollectionService:GetTagged("Keep")
+	keep = tagged[1]
+	if not keep then
+		warn("[MatchService] No instance tagged 'Keep'; match cannot be lost.")
+		return
+	end
+	local maxHp = keep:GetAttribute("MaxHealth")
+	services.CombatService:Register(keep, {
+		Team = "Defender",
+		Kind = "Keep",
+		MaxHealth = if type(maxHp) == "number" and maxHp > 0 then maxHp else DEFAULT_KEEP_HEALTH,
+		OnDeath = function()
+			self:_endMatch(false)
+		end,
+		OnHealthChanged = function()
+			dirty = true
+		end,
+	})
+end
+
+function MatchService:_beginDay(first: boolean)
+	phaseToken += 1
+	phase = "Day"
+	table.clear(ready)
+	readyDeadline = nil
+	if first then
+		services.EconomyService:Reset(level.StartingGold)
+	else
+		services.BuildService:OnDawn()
+		if keep then
+			services.CombatService:Restore(keep)
+		end
+	end
+	dirty = true
+end
+
+function MatchService:_onReady(player: Player)
+	if phase ~= "Day" then
+		RemoteGuard.reject(player, "ReadyForNight", `wrong phase ({phase})`)
+		return
+	end
+	if ready[player] then
+		return
+	end
+	ready[player] = true
+	dirty = true
+	if not readyDeadline and #Players:GetPlayers() > 1 then
+		readyDeadline = workspace:GetServerTimeNow() + READY_TIMEOUT
+		local token = phaseToken
+		task.delay(READY_TIMEOUT, function()
+			if token == phaseToken and phase == "Day" then
+				self:_beginNight()
+			end
+		end)
+	end
+	self:_checkReady()
+end
+
+function MatchService:_checkReady()
+	if phase ~= "Day" or next(ready) == nil then
+		return
+	end
+	for _, p in Players:GetPlayers() do
+		if not ready[p] then
+			return
+		end
+	end
+	self:_beginNight()
+end
+
+function MatchService:_beginNight()
+	phaseToken += 1
+	phase = "Night"
+	night += 1
+	readyDeadline = nil
+	dirty = true
+	services.WaveService:StartNight(levelId, night, self:GetPlayerCount())
+end
+
+-- Called by WaveService when the night's spawns are exhausted and all enemies are dead.
+function MatchService:OnNightCleared()
+	if phase ~= "Night" then
+		return
+	end
+	if night >= level.Nights then
+		self:_endMatch(true)
+	else
+		self:_beginDay(false)
+	end
+end
+
+function MatchService:_endMatch(won: boolean)
+	if phase == "Won" or phase == "Lost" then
+		return
+	end
+	phaseToken += 1
+	phase = if won then "Won" else "Lost"
+	readyDeadline = nil
+	services.WaveService:Clear()
+	dirty = true
+end
+
+function MatchService:_broadcast()
+	local readyIds = {}
+	for p in ready do
+		table.insert(readyIds, p.UserId)
+	end
+	local keepEntry = keep and services.CombatService:Get(keep)
+	matchState:FireAllClients({
+		Phase = phase,
+		Night = night,
+		Nights = level.Nights,
+		LevelName = level.Name,
+		Gold = services.EconomyService:GetGold(),
+		ReadyIds = readyIds,
+		PlayerCount = #Players:GetPlayers(),
+		ReadyDeadline = readyDeadline,
+		KeepHealth = keepEntry and math.ceil(keepEntry.Health),
+		KeepMaxHealth = keepEntry and keepEntry.MaxHealth,
+		EnemiesLeft = services.WaveService:GetRemaining(),
+	})
+end
 
 return MatchService
