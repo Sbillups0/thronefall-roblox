@@ -121,6 +121,7 @@ function MatchService:_beginDay(first: boolean)
 		if keep then
 			services.CombatService:Restore(keep)
 		end
+		services.HeroService:OnDawn()
 	end
 	dirty = true
 end
@@ -166,6 +167,7 @@ function MatchService:_beginNight()
 	readyDeadline = nil
 	dirty = true
 	services.WaveService:StartNight(levelId, night, self:GetPlayerCount())
+	services.HeroService:OnNight()
 end
 
 -- Called by WaveService when the night's spawns are exhausted and all enemies are dead.

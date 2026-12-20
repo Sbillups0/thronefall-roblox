@@ -16,6 +16,11 @@ Net.Events = { -- client -> server intents unless noted
 	"MatchState", -- server -> client: phase/night/gold/keep/ready snapshot
 	"Notify", -- server -> client: short feedback text (e.g. build rejected)
 	"GachaResult", -- server -> client: roll results for pull animation
+	"HeroState", -- server -> owner: loadout, stats, ability cooldowns (server time)
+	"HeroFx", -- server -> all: (vfxName, data) hit/ability visuals
+}
+Net.Unreliable = { -- server -> client, lossy is fine
+	"DamageNumber", -- (position, amount, kind?)
 }
 Net.Functions = {
 	"RollBanner", -- (bannerId, count: 1|10) -> results | error
@@ -33,6 +38,11 @@ function Net.createRemotes()
 		r.Name = n
 		r.Parent = folder
 	end
+	for _, n in Net.Unreliable do
+		local r = Instance.new("UnreliableRemoteEvent")
+		r.Name = n
+		r.Parent = folder
+	end
 	for _, n in Net.Functions do
 		local r = Instance.new("RemoteFunction")
 		r.Name = n
@@ -46,7 +56,15 @@ function Net.get(name: string): Instance
 end
 
 function Net.event(name: string): RemoteEvent
+	function Net.unreliable(name: string): UnreliableRemoteEvent
+		return Net.get(name) :: UnreliableRemoteEvent
+	end
+
 	return Net.get(name) :: RemoteEvent
+end
+
+function Net.unreliable(name: string): UnreliableRemoteEvent
+	return Net.get(name) :: UnreliableRemoteEvent
 end
 
 return Net
