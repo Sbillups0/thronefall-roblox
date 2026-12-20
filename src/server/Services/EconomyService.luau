@@ -1,6 +1,6 @@
 --!strict
 -- EconomyService: In-match shared gold pool. Income is scaled by Scaling.GoldIncomeMult[playerCount].
--- Meta currencies (Gold, Crystals) via DataService arrive in M4/M5.
+-- Meta currencies live in the profile (DataService): Gold, CrystalsPaid (Robux), CrystalsFree (earned). Spend free first.
 local Scaling = require(game:GetService("ReplicatedStorage").Shared.Config.Scaling)
 
 local EconomyService = {}
@@ -49,6 +49,51 @@ function EconomyService:AddIncome(base: number)
 	fraction = v - whole
 	gold += whole
 	changed()
+end
+
+-- Meta currencies ------------------------------------------------------------
+
+export type MetaCurrency = "Gold" | "CrystalsPaid" | "CrystalsFree"
+
+function EconomyService:GetCrystals(player: Player): (number, number) -- paid, free
+	local data = services.DataService:GetData(player)
+	if not data then
+		return 0, 0
+	end
+	return data.Currencies.CrystalsPaid, data.Currencies.CrystalsFree
+end
+
+function EconomyService:GrantCurrency(player: Player, key: MetaCurrency, amount: number): boolean
+	if amount <= 0 or amount % 1 ~= 0 then
+		return false
+	end
+	local ok = services.DataService:Update(player, function(data: any)
+		data.Currencies[key] += amount
+		return true
+	end)
+	if ok then
+		services.InventoryService:Push(player)
+	end
+	return ok == true
+end
+
+-- Spends free Crystals first; paid only when allowPaid (PolicyService gating for random items).
+function EconomyService:TrySpendCrystals(player: Player, amount: number, allowPaid: boolean): boolean
+	local ok = services.DataService:Update(player, function(data: any)
+		local c = data.Currencies
+		local fromFree = math.min(c.CrystalsFree, amount)
+		local fromPaid = amount - fromFree
+		if fromPaid > 0 and (not allowPaid or c.CrystalsPaid < fromPaid) then
+			return false
+		end
+		c.CrystalsFree -= fromFree
+		c.CrystalsPaid -= fromPaid
+		return true
+	end)
+	if ok then
+		services.InventoryService:Push(player)
+	end
+	return ok == true
 end
 
 return EconomyService
