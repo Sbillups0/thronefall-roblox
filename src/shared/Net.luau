@@ -13,10 +13,13 @@ Net.Events = { -- client -> server intents unless noted
 	"TroopCommand", -- (squadId | "All", "Rally"|"Follow"|"Hold", position?)
 	"DebugTroopStress", -- () Studio-only troop/enemy stress spawn
 	"ReadyForNight", -- ()
-	"EquipItem", -- (itemId)
+	"EquipItem", -- (itemId) owned items; Studio/debug users may equip anything
+	"AscendItem", -- (itemId) spend shards for the next star
+	"PurchaseCrystals", -- (productKey) server checks policy, then prompts the developer product
+	"DebugCommand", -- (cmd, arg?) Studio-only: crystals/paid/policy
 	"MatchState", -- server -> client: phase/night/gold/keep/ready snapshot
 	"Notify", -- server -> client: short feedback text (e.g. build rejected)
-	"GachaResult", -- server -> client: roll results for pull animation
+	"ProfileState", -- server -> owner: crystals, owned items (stars/shards), loadout, pity, paid-restricted flag
 	"HeroState", -- server -> owner: loadout, stats, ability cooldowns (server time)
 	"SquadState", -- server -> owner: list of { Id, Label, Command, Alive, Size, Anchor? }
 	"HeroFx", -- server -> all: (vfxName, data) hit/ability visuals

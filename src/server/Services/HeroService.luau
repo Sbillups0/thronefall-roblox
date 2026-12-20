@@ -11,6 +11,7 @@ local Equipment = require(Config.Equipment)
 local Abilities = require(Config.Abilities)
 local Rarities = require(Config.Rarities)
 local HeroConfig = require(Config.Hero)
+local Items = require(Shared.Items)
 local Net = require(Shared.Net)
 local Server = script.Parent.Parent
 local RemoteGuard = require(Server.Util.RemoteGuard)
@@ -63,9 +64,13 @@ local function statMult(rarity: string): number
 	return if tier then tier.StatMult else 1
 end
 
-local function computeStats(loadout: { [string]: string }): Stats
+local function starsOf(player: Player, id: string): number
+	return services.InventoryService:GetStars(player, id)
+end
+
+local function computeStats(player: Player, loadout: { [string]: string }): Stats
 	local w = Weapons[loadout.Weapon]
-	local wm = statMult(w.Rarity)
+	local wm = statMult(w.Rarity) * Items.starStatMult(starsOf(player, loadout.Weapon))
 	local s: Stats = {
 		Type = w.Type,
 		Damage = w.Damage * wm,
@@ -78,7 +83,7 @@ local function computeStats(loadout: { [string]: string }): Stats
 	for slot, id in loadout do
 		local e = slot ~= "Weapon" and Equipment[id]
 		if e then
-			local m = statMult(e.Rarity)
+			local m = statMult(e.Rarity) * Items.starStatMult(starsOf(player, id))
 			s.MaxHealth += (e.Stats.MaxHealth or 0) * m
 			s.Armor += (e.Stats.Armor or 0) * m
 			s.DamageMult += (e.Stats.Damage or 0) * m
@@ -87,7 +92,7 @@ local function computeStats(loadout: { [string]: string }): Stats
 	return s
 end
 
-local function collectPassives(loadout: { [string]: string }): { PassiveInst }
+local function collectPassives(player: Player, loadout: { [string]: string }): { PassiveInst }
 	local out = {}
 	for slot, id in loadout do
 		local def = if slot == "Weapon" then Weapons[id] else Equipment[id]
@@ -95,7 +100,10 @@ local function collectPassives(loadout: { [string]: string }): { PassiveInst }
 		if p then
 			local impl = Passives[p.Id]
 			if impl then
-				table.insert(out, { Id = p.Id, Def = impl, Params = p.Params or {} })
+				table.insert(
+					out,
+					{ Id = p.Id, Def = impl, Params = Items.passiveParams(p, starsOf(player, id)) }
+				)
 			else
 				warn(`[HeroService] Unknown passive {p.Id} on {id}`)
 			end
@@ -169,9 +177,6 @@ function HeroService:Start()
 			self:_ability(player, slot, aimPos)
 		end
 	)
-	RemoteGuard.on("EquipItem", { args = { T.string(32) }, rate = 2, burst = 4 }, function(player, itemId)
-		self:_debugEquip(player, itemId)
-	end)
 
 	services.CombatService:OnKilled(function(_target, source)
 		local h = source and byCharacter[source]
@@ -206,8 +211,8 @@ function HeroService:_add(player: Player)
 	local h: Hero = {
 		Player = player,
 		Loadout = loadout,
-		Stats = computeStats(loadout),
-		Passives = collectPassives(loadout),
+		Stats = computeStats(player, loadout),
+		Passives = collectPassives(player, loadout),
 		Bonus = {},
 		NextAttack = 0,
 		Cooldowns = {},
@@ -481,12 +486,27 @@ function HeroService:Equip(player: Player, itemId: string): boolean
 	if not slot then
 		return false
 	end
+	h.Loadout[slot] = itemId
+	self:Refresh(player)
+	return true
+end
+
+function HeroService:GetLoadout(player: Player): { [string]: string }?
+	local h = heroes[player]
+	return h and h.Loadout
+end
+
+-- Recompute stats/passives (loadout or ascension changed), keeping the current health ratio.
+function HeroService:Refresh(player: Player)
+	local h = heroes[player]
+	if not h then
+		return
+	end
 	local ratio = if h.Humanoid and h.Humanoid.MaxHealth > 0
 		then h.Humanoid.Health / h.Humanoid.MaxHealth
 		else 1
-	h.Loadout[slot] = itemId
-	h.Stats = computeStats(h.Loadout)
-	h.Passives = collectPassives(h.Loadout)
+	h.Stats = computeStats(player, h.Loadout)
+	h.Passives = collectPassives(player, h.Loadout)
 	h.Bonus = {}
 	h.HitCount = 0
 	if services.MatchService:GetPhase() == "Night" then
@@ -496,10 +516,10 @@ function HeroService:Equip(player: Player, itemId: string): boolean
 		self:_applyHealth(h, ratio)
 	end
 	self:_sendState(h)
-	return true
 end
 
-function HeroService:_debugEquip(player: Player, itemId: string)
+-- Debug-only equip of any item (Studio, place owner, Hero.DebugUserIds); not saved to the profile.
+function HeroService:DebugEquip(player: Player, itemId: string)
 	local allowed = HeroConfig.DebugEquip
 		and (
 			RunService:IsStudio()

@@ -148,8 +148,8 @@ function BuildService:_build(player: Player, spotId: string, structureId: string
 	local def = Towers[structureId]
 	if spot.StructureId then
 		return deny(player, "Spot already has a structure.", true, "RequestBuild")
-	elseif def.BaseOf then
-		return deny(player, "Variant not unlocked.", true, "RequestBuild") -- variants arrive with M4 inventory
+	elseif def.BaseOf and not services.InventoryService:Owns(player, structureId) then
+		return deny(player, "Variant not unlocked.", true, "RequestBuild")
 	elseif not spot.Categories[def.Category] then
 		return deny(player, `{structureId} can't be built here.`, true, "RequestBuild")
 	elseif not services.EconomyService:TrySpend(def.Levels[1].Cost) then

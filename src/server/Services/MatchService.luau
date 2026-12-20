@@ -219,6 +219,13 @@ function MatchService:_endMatch(won: boolean)
 	self:_setPromptEnabled(false)
 	services.WaveService:Clear()
 	dirty = true
+	if won then -- per-player meta rewards (no co-op penalty)
+		local reward = level.Reward or {}
+		for _, p in Players:GetPlayers() do
+			services.EconomyService:GrantCurrency(p, "Gold", reward.Gold or 0)
+			services.EconomyService:GrantCurrency(p, "CrystalsFree", reward.CrystalsFree or 0)
+		end
+	end
 end
 
 function MatchService:_broadcast()

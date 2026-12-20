@@ -150,31 +150,48 @@ local function take(player: Player, name: string, rate: number, burst: number): 
 	return true
 end
 
+-- Rate limit + arg checks shared by events and functions. Returns true if the call may proceed.
+local function admit(player: Player, name: string, spec: Spec, burst: number, ...: any): boolean
+	if not take(player, name, spec.rate, burst) then
+		RemoteGuard.reject(player, name, "rate limited")
+		return false
+	end
+	local n = select("#", ...)
+	if n > #spec.args then
+		RemoteGuard.reject(player, name, `too many args ({n} > {#spec.args})`)
+		return false
+	end
+	local args = table.pack(...)
+	for i, check in spec.args do
+		local ok, err = check(args[i])
+		if not ok then
+			RemoteGuard.reject(player, name, `arg {i}: {err}`)
+			return false
+		end
+	end
+	return true
+end
+
 -- Connect a validated handler to RemoteEvent `name`. Handler only runs with checked args.
 function RemoteGuard.on(name: string, spec: Spec, handler: (Player, ...any) -> ())
-	local remote = Net.event(name)
 	local burst = spec.burst or math.max(1, math.ceil(spec.rate))
-	local nargs = #spec.args
-	remote.OnServerEvent:Connect(function(player: Player, ...: any)
-		if not take(player, name, spec.rate, burst) then
-			RemoteGuard.reject(player, name, "rate limited")
-			return
+	Net.event(name).OnServerEvent:Connect(function(player: Player, ...: any)
+		if admit(player, name, spec, burst, ...) then
+			handler(player, ...)
 		end
-		local n = select("#", ...)
-		if n > nargs then
-			RemoteGuard.reject(player, name, `too many args ({n} > {nargs})`)
-			return
-		end
-		local args = table.pack(...)
-		for i, check in spec.args do
-			local ok, err = check(args[i])
-			if not ok then
-				RemoteGuard.reject(player, name, `arg {i}: {err}`)
-				return
-			end
-		end
-		handler(player, ...)
 	end)
+end
+
+-- Validated OnServerInvoke for RemoteFunction `name`. Rejected calls return { Ok = false, Error = ... }.
+function RemoteGuard.onInvoke(name: string, spec: Spec, handler: (Player, ...any) -> any)
+	local burst = spec.burst or math.max(1, math.ceil(spec.rate))
+	local remote = Net.get(name) :: RemoteFunction
+	remote.OnServerInvoke = function(player: Player, ...: any): any
+		if not admit(player, name, spec, burst, ...) then
+			return { Ok = false, Error = "Request rejected." }
+		end
+		return handler(player, ...)
+	end
 end
 
 return RemoteGuard

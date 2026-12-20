@@ -54,6 +54,7 @@ Scope: GachaService, InventoryService, GachaController, MonetizationService (pro
 - [ ] Inventory UI: filter by type/rarity, equip, ascend. Tower/troop variants selectable at build time.
 - [ ] Pull animation: rarity color + VFX hook per tier, highest rarity revealed last in 10-pulls.
 - **Accept:** 100k simulated rolls match displayed rates ±0.2pp; pity triggers at configured counts; restricted-policy test account cannot spend paid Crystals.
+- Implemented (PR M4, untested in Studio): Armory window B, Inventory window I. Roll math is pure (`src/server/Util/GachaMath.luau`); `lune run tests/gacha_sim.luau` checks rates (1M rolls), pity counts, 10-pull guarantee, featured 50/50. Studio chat: `/crystals n`, `/paid n`, `/policy restricted|open`. Products with `ProductId = 0` are mock-granted in Studio. Save-confirmed receipts are M5.
 
 ## M5 – Persistence hardening
 - [ ] All profile mutations through DataService API (no direct `Data` writes elsewhere).

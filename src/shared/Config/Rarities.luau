@@ -20,6 +20,12 @@ return {
 		MythicHardPity = 200,          -- 200 pulls w/o Mythic -> guaranteed Mythic
 		FeaturedRateUp = 0.5,          -- on a Legendary+ hit, 50% featured; loss guarantees next is featured
 	},
-	-- Duplicates convert to shards; shards buy ascension stars (unlock passive upgrades at 1/3/5).
-	Ascension = { MaxStars = 5, ShardCost = { 2, 4, 8, 12, 20 } },
+	-- Duplicates convert to shards; shards buy ascension stars. Each star adds StatPerStar to the item's stats;
+	-- reaching a milestone multiplies the passive params listed in the item's Passive.Scales by Mult.
+	Ascension = {
+		MaxStars = 5,
+		ShardCost = { 2, 4, 8, 12, 20 }, -- cost of star 1..5
+		StatPerStar = 0.04,
+		PassiveMilestones = { { Stars = 1, Mult = 1.15 }, { Stars = 3, Mult = 1.35 }, { Stars = 5, Mult = 1.6 } },
+	},
 }

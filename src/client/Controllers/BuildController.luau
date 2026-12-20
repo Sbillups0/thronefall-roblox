@@ -1,6 +1,7 @@
 --!strict
 -- BuildController: During day, shows a build/upgrade panel for the nearest BuildSpot within range.
--- Options come from the spot's Categories attribute + Config.Towers; sends RequestBuild/RequestUpgrade intents.
+-- Options come from the spot's Categories attribute + Config.Towers (plus owned gacha variants); sends
+-- RequestBuild/RequestUpgrade intents.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
@@ -14,6 +15,7 @@ local BuildController = {}
 
 local player = Players.LocalPlayer
 local hud: any
+local inventory: any
 local panel: Frame
 local currentKey = ""
 
@@ -60,6 +62,7 @@ end
 
 function BuildController:Init(registry: { [string]: any })
 	hud = registry.HudController
+	inventory = registry.InventoryController
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Build"
 	gui.ResetOnSpawn = false
@@ -94,7 +97,7 @@ function BuildController:_refresh()
 		return
 	end
 	local gold = state.Gold or 0
-	local key = `{spotId}|{built}|{level}|{gold}`
+	local key = `{spotId}|{built}|{level}|{gold}|{inventory:GetVersion()}`
 	panel.Visible = true
 	if key == currentKey then
 		return
@@ -122,8 +125,14 @@ function BuildController:_refresh()
 	for _, c in string.split(cats, ",") do
 		allowed[string.match(c, "^%s*(.-)%s*$") or c] = true
 	end
-	for id, def in Towers do
-		if not def.BaseOf and allowed[def.Category] then
+	local ids = {}
+	for id in Towers do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	for _, id in ids do
+		local def = Towers[id]
+		if allowed[def.Category] and (not def.BaseOf or inventory:Owns(id)) then
 			local cost = def.Levels[1].Cost
 			button(`Build {id} ({cost}g)`, gold >= cost, function()
 				Net.event("RequestBuild"):FireServer(spotId, id)
