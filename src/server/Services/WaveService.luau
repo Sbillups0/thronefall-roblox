@@ -299,7 +299,7 @@ function WaveService:_step(dt: number)
 			local delta = goal - ground
 			local dist = flat(delta).Magnitude
 			if dist > 0.05 then
-				local t = math.min(1, (e.Def.Speed * dt) / dist)
+				local t = math.min(1, (e.Def.Speed * combat:GetSpeedMult(part) * dt) / dist)
 				local newPos = ground + delta * t + Vector3.new(0, half, 0)
 				table.insert(parts, part)
 				table.insert(cframes, CFrame.lookAt(newPos, newPos + flat(delta)))
