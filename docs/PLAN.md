@@ -42,6 +42,7 @@ Scope: TroopService, Barracks integration, command UI.
 - [ ] `Summon` effect reuses troop units with lifetime.
 - [ ] Performance: 4 players × 3 barracks × 5 troops + 60 enemies at ≥ 55 server FPS (simple state machine, batched updates, no per-unit Heartbeat connections).
 - **Accept:** each command visibly works; perf target met in a stress test place.
+- Implemented (PR M3, untested in Studio): Barracks builder owns its squad; keys R rally (cursor) / F follow / G hold / T cycle squad; DPad on gamepad; panel bottom-left. Stress test: `/troopstress` in Studio chat logs server FPS.
 
 ## M4 – Gacha + inventory
 Scope: GachaService, InventoryService, GachaController, MonetizationService (products in test mode).

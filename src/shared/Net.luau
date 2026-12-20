@@ -10,13 +10,15 @@ Net.Events = { -- client -> server intents unless noted
 	"RequestUpgrade", -- (spotId)
 	"HeroAttack", -- (aimDirection)
 	"HeroAbility", -- (slot, aimPosition)
-	"TroopCommand", -- (squadId, "Rally"|"Follow"|"Hold", position?)
+	"TroopCommand", -- (squadId | "All", "Rally"|"Follow"|"Hold", position?)
+	"DebugTroopStress", -- () Studio-only troop/enemy stress spawn
 	"ReadyForNight", -- ()
 	"EquipItem", -- (itemId)
 	"MatchState", -- server -> client: phase/night/gold/keep/ready snapshot
 	"Notify", -- server -> client: short feedback text (e.g. build rejected)
 	"GachaResult", -- server -> client: roll results for pull animation
 	"HeroState", -- server -> owner: loadout, stats, ability cooldowns (server time)
+	"SquadState", -- server -> owner: list of { Id, Label, Command, Alive, Size, Anchor? }
 	"HeroFx", -- server -> all: (vfxName, data) hit/ability visuals
 }
 Net.Unreliable = { -- server -> client, lossy is fine
@@ -56,10 +58,6 @@ function Net.get(name: string): Instance
 end
 
 function Net.event(name: string): RemoteEvent
-	function Net.unreliable(name: string): UnreliableRemoteEvent
-		return Net.get(name) :: UnreliableRemoteEvent
-	end
-
 	return Net.get(name) :: RemoteEvent
 end
 

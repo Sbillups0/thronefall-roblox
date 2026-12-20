@@ -155,7 +155,7 @@ function BuildService:_build(player: Player, spotId: string, structureId: string
 	elseif not services.EconomyService:TrySpend(def.Levels[1].Cost) then
 		return deny(player, "Not enough gold.")
 	end
-	self:_place(spot, structureId, 1)
+	self:_place(spot, structureId, 1, player)
 end
 
 function BuildService:_upgrade(player: Player, spotId: string)
@@ -180,7 +180,8 @@ end
 
 -- Structures -------------------------------------------------------------
 
-function BuildService:_place(spot: Spot, structureId: string, level: number)
+-- `builder` (first build only) becomes the owner of a Barracks squad.
+function BuildService:_place(spot: Spot, structureId: string, level: number, builder: Player?)
 	local def = Towers[structureId]
 	local stats = def.Levels[level]
 	local shape = SHAPES[def.Category] or SHAPES.Tower
@@ -221,6 +222,9 @@ function BuildService:_place(spot: Spot, structureId: string, level: number)
 			self:_ruin(spot)
 		end,
 	})
+	if stats.Troop then
+		services.TroopService:SetBarracks(spot.Id, model, stats, builder)
+	end
 end
 
 -- Destroyed structures stay as ruins (inactive, untargetable) until dawn repairs them.

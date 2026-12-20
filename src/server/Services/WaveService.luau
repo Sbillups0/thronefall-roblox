@@ -167,6 +167,11 @@ function WaveService:_spawn(enemyId: string, laneName: string, hpMult: number)
 	services.MatchService:MarkDirty()
 end
 
+-- Debug/stress spawns (TroopService stress test). Not counted toward night progress beyond `alive`.
+function WaveService:SpawnDebug(enemyId: string, laneName: string)
+	self:_spawn(enemyId, laneName, 1)
+end
+
 function WaveService:_remove(part: BasePart, bounty: boolean)
 	local e = enemies[part]
 	if not e then
@@ -223,7 +228,16 @@ function WaveService:_acquire(e: Enemy): (Instance?, number)
 		end
 	end
 
-	local best, bestDist = combat:Nearest("Defender", pos, AGGRO)
+	local best, bestDist = combat:Nearest(
+		"Defender",
+		pos,
+		AGGRO,
+		if mode == "Structures"
+			then function(x)
+				return x.Kind ~= "Troop"
+			end
+			else nil
+	)
 	local bestInst: Instance?, bestRadius =
 		if best then best.Instance else nil, if best then best.Radius else 0
 
