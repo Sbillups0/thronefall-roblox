@@ -9,10 +9,11 @@ Thronefall-style day/night tower defense + hero combat + troop commands + gacha.
   - `init.server.luau` bootstrap: requires `Services/*`, calls `Init(registry)` then `Start()`.
   - `Services/` one ModuleScript per service (Match, Wave, Build, Combat, Hero, Troop, Economy, Gacha, Inventory, Data, Monetization).
   - `Effects/` reusable ability effects, each `{ apply(ctx, params) }`.
+  - `Passives.luau` passive-id registry (hooks: OnHit, EveryNthHit, OnKill, OnNight, OnDawn, OnDamaged).
   - `Vendor/ProfileStore.luau` third-party, do not edit or lint.
 - `src/shared/` → ReplicatedStorage.Shared
   - `Net.luau` remote registry (server creates, both sides `Net.get(name)`).
-  - `Config/` content tables: Rarities, Abilities, Weapons, Equipment, Towers, Troops, Enemies, Waves, Levels, Scaling, Banners, Products.
+  - `Config/` content tables: Hero, Rarities, Abilities, Weapons, Equipment, Towers, Troops, Enemies, Waves, Levels, Scaling, Banners, Products.
 - `src/client/` → StarterPlayerScripts.Client; `Controllers/` mirror the service pattern.
 
 ## Conventions
