@@ -18,6 +18,18 @@
           "$path": "src/client"
         }
       }
+    },
+    "Workspace": {
+      "$properties": {
+        "Attributes": {
+          "LevelId": {
+            "String": "Meadow"
+          }
+        }
+      },
+      "Meadow": {
+        "$path": "src/maps/Meadow.model.json"
+      }
     }
   }
 }
