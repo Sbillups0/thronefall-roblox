@@ -13,7 +13,8 @@ Net.Events = { -- client -> server intents unless noted
 	"TroopCommand", -- (squadId, "Rally"|"Follow"|"Hold", position?)
 	"ReadyForNight", -- ()
 	"EquipItem", -- (itemId)
-	"MatchState", -- server -> client: phase/day/gold updates
+	"MatchState", -- server -> client: phase/night/gold/keep/ready snapshot
+	"Notify", -- server -> client: short feedback text (e.g. build rejected)
 	"GachaResult", -- server -> client: roll results for pull animation
 }
 Net.Functions = {
@@ -28,16 +29,24 @@ function Net.createRemotes()
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER
 	for _, n in Net.Events do
-		local r = Instance.new("RemoteEvent"); r.Name = n; r.Parent = folder
+		local r = Instance.new("RemoteEvent")
+		r.Name = n
+		r.Parent = folder
 	end
 	for _, n in Net.Functions do
-		local r = Instance.new("RemoteFunction"); r.Name = n; r.Parent = folder
+		local r = Instance.new("RemoteFunction")
+		r.Name = n
+		r.Parent = folder
 	end
 	folder.Parent = ReplicatedStorage
 end
 
 function Net.get(name: string): Instance
 	return ReplicatedStorage:WaitForChild(FOLDER):WaitForChild(name)
+end
+
+function Net.event(name: string): RemoteEvent
+	return Net.get(name) :: RemoteEvent
 end
 
 return Net
