@@ -90,17 +90,24 @@ def studio_pids():
 
 def open_window(place):
     """Open `place` in a new Studio window; returns (client, pid)."""
-    before = studio_pids()
-    subprocess.run(["open", "-n", "-g", "-a", STUDIO_APP, str(place)], check=True)
-    studio, deadline = Studio(), time.monotonic() + 60
-    while time.monotonic() < deadline:
-        listed = json.loads(studio.text(studio.call("list_roblox_studios"))).get("studios", [])
-        match = [s for s in listed if s.get("file") == place.name]
-        pids = studio_pids() - before
-        if match and pids:
-            studio.studio_id = match[0]["id"]
-            return studio, pids.pop()
-        time.sleep(1)
+    studio = Studio()
+    for _ in range(3):  # now and then Studio starts without opening the file
+        before = studio_pids()
+        subprocess.run(["open", "-n", "-g", "-a", STUDIO_APP, str(place)], check=True)
+        deadline = time.monotonic() + 25
+        while time.monotonic() < deadline:
+            time.sleep(1)
+            listed = json.loads(studio.text(studio.call("list_roblox_studios"))).get("studios", [])
+            match = [s for s in listed if s.get("file") == place.name]
+            pids = studio_pids() - before
+            if match and pids:
+                studio.studio_id = match[0]["id"]
+                return studio, pids.pop()
+        new = studio_pids() - before
+        if len(new) != 1:
+            break  # someone else opened Studio too, so don't guess which window is ours
+        os.kill(int(new.pop()), signal.SIGKILL)
+    studio.close()
     raise StudioError("the test window never connected; is the MCP server enabled in Studio?")
 
 
