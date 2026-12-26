@@ -647,7 +647,7 @@ function SmokeProbe:Start()
 	local finished = false
 	local thread = task.spawn(function()
 		local ok, err = xpcall(function()
-			waitFor(30, function()
+			waitFor(60, function() -- co-op clients can take a while to open
 				return #Players:GetPlayers() >= need
 			end)
 			local list = Players:GetPlayers()
