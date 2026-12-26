@@ -24,7 +24,7 @@ Thronefall-style day/night tower defense + hero combat + troop commands + gacha.
 - Cross-service access via the registry passed to `Init`, never `require` a sibling service at top level.
 - Names: PascalCase modules/services/config keys, camelCase locals/functions on plain modules, `_private` methods.
 - Studio-authored map data uses CollectionService tags + Attributes (`BuildSpot`/`SpotId`, `Lane_*`, `Keep`).
-- Format with StyLua, lint with Selene before committing.
+- Before committing, run `tools/check.sh` (format, lint, types, Rojo build, `tests/`); CI runs the same script on every PR. `Config/*` is hand-aligned, so StyLua skips it.
 - Gacha compliance: odds visible before rolling; PolicyService `ArePaidRandomItemsRestricted` blocks paid Crystals.
 
 ## Token budget rules (follow strictly)

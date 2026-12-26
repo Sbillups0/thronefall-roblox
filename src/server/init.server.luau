@@ -8,12 +8,16 @@ Net.createRemotes() -- server owns remote instances
 local loaded: { [string]: any } = {}
 for _, mod in Services:GetChildren() do
 	if mod:IsA("ModuleScript") then
-		loaded[mod.Name] = require(mod)
+		loaded[mod.Name] = (require :: any)(mod)
 	end
 end
 for _, svc in loaded do
-	if svc.Init then svc:Init(loaded) end
+	if svc.Init then
+		svc:Init(loaded)
+	end
 end
 for _, svc in loaded do
-	if svc.Start then task.spawn(svc.Start, svc) end
+	if svc.Start then
+		task.spawn(svc.Start, svc)
+	end
 end
