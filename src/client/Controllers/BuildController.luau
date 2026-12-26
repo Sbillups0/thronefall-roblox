@@ -4,7 +4,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
-local Towers = require(Shared.Config.Towers)
+local Towers: { [string]: any } = require(Shared.Config.Towers)
 local Net = require(Shared.Net)
 
 local RANGE = 15

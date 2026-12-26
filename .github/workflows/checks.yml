@@ -1,0 +1,39 @@
+name: Checks
+
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push cancels the older run to save Actions minutes.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # One job on purpose: private-repo minutes are billed per job, rounded up.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install tools from rokit.toml
+        env:
+          ROKIT_VERSION: 1.2.0
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/rokit.zip" \
+            "https://github.com/rojo-rbx/rokit/releases/download/v$ROKIT_VERSION/rokit-$ROKIT_VERSION-linux-x86_64.zip"
+          unzip -q "$RUNNER_TEMP/rokit.zip" -d "$RUNNER_TEMP/rokit"
+          "$RUNNER_TEMP/rokit/rokit" self-install
+          export PATH="$HOME/.rokit/bin:$PATH"
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+          rokit authenticate github --token "$GH_TOKEN" --skip-verify
+          rokit install --no-trust-check
+      - name: Run checks
+        run: ./tools/check.sh

@@ -129,7 +129,7 @@ end
 
 function WaveService:_spawn(enemyId: string, laneName: string, hpMult: number)
 	local def = Enemies[enemyId]
-	local lane = self:_lane(laneName)
+	local lane: { Vector3 }? = self:_lane(laneName)
 	if not def or not lane then
 		warn(`[WaveService] Bad spawn: enemy={enemyId} lane={laneName}`)
 		self:_checkCleared()

@@ -32,7 +32,7 @@ export type RegisterOpts = {
 }
 
 local entries: { [Instance]: Entry } = {}
-local modifiers: { [Instance]: DamageModifier } = {}
+local modifiers: { [Instance]: DamageModifier? } = {}
 local slows: { [Instance]: { Percent: number, Expires: number } } = {}
 local killListeners: { KillListener } = {}
 local damageNumber: UnreliableRemoteEvent
