@@ -20,25 +20,17 @@ local profiles: { [Player]: any } = {}
 function DataService:Init(_registry) end
 
 function DataService:Start()
-	Players.PlayerAdded:Connect(function(p)
-		self:_load(p)
-	end)
+	Players.PlayerAdded:Connect(function(p) self:_load(p) end)
 	Players.PlayerRemoving:Connect(function(p)
 		local prof = profiles[p]
-		if prof then
-			prof:EndSession()
-		end
+		if prof then prof:EndSession() end
 	end)
-	for _, p in Players:GetPlayers() do
-		task.spawn(self._load, self, p)
-	end
+	for _, p in Players:GetPlayers() do task.spawn(self._load, self, p) end
 end
 
 function DataService:_load(player: Player)
 	local prof = store:StartSessionAsync(`Player_{player.UserId}`, {
-		Cancel = function()
-			return player.Parent ~= Players
-		end,
+		Cancel = function() return player.Parent ~= Players end,
 	})
 	if not prof then
 		player:Kick("Data failed to load, please rejoin.")
@@ -50,11 +42,7 @@ function DataService:_load(player: Player)
 		profiles[player] = nil
 		player:Kick("Session ended (joined elsewhere?).")
 	end)
-	if player.Parent == Players then
-		profiles[player] = prof
-	else
-		prof:EndSession()
-	end
+	if player.Parent == Players then profiles[player] = prof else prof:EndSession() end
 end
 
 function DataService:GetData(player: Player): typeof(TEMPLATE)?

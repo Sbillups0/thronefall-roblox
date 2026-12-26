@@ -1,2 +1,4 @@
 src/server/Vendor/
 src/shared/Config/
+# Formatted in PR 6 (M4); drop this line once that merges.
+src/server/Services/DataService.luau

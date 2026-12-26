@@ -6,19 +6,15 @@ cd "$(dirname "$0")/.."
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-FAILED=()
+NAMES=()
+PIDS=()
 
+# Checks are independent, so they run in parallel; results print in order below.
 run() {
-	local name=$1
+	NAMES+=("$1")
 	shift
-	if "$@" >"$TMP/log" 2>&1; then
-		echo "ok    $name"
-		grep -E '^(warning|[^ ]+\([0-9]+,[0-9]+\): )' "$TMP/log" | sed 's/^/      /'
-	else
-		echo "FAIL  $name"
-		sed 's/^/      /' "$TMP/log"
-		FAILED+=("$name")
-	fi
+	"$@" >"$TMP/log${#PIDS[@]}" 2>&1 &
+	PIDS+=($!)
 }
 
 types() {
@@ -45,8 +41,20 @@ for t in tests/*.luau; do
 	[ -e "$t" ] && run "test $t" lune run "$t"
 done
 
-if [ ${#FAILED[@]} -gt 0 ]; then
-	echo "${#FAILED[@]} check(s) failed"
+failed=0
+for i in "${!PIDS[@]}"; do
+	if wait "${PIDS[$i]}"; then
+		echo "ok    ${NAMES[$i]}"
+		grep -E '^(warning|[^ ]+\([0-9]+,[0-9]+\): )' "$TMP/log$i" | sed 's/^/      /'
+	else
+		echo "FAIL  ${NAMES[$i]}"
+		sed 's/^/      /' "$TMP/log$i"
+		failed=$((failed + 1))
+	fi
+done
+
+if [ "$failed" -gt 0 ]; then
+	echo "$failed check(s) failed"
 	exit 1
 fi
 echo "All checks passed"
