@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scripted Studio playtest: python3 tools/playtest/smoke.py [--ref BRANCH] [solo coop lose]
+"""Scripted Studio playtest: python3 tools/playtest/smoke.py [--ref BRANCH] [solo lose gacha coop]
 
 Builds the working tree (or a git ref) plus the probe scripts into a temporary place, plays it in Studio windows
 of its own through Studio's MCP server, and prints failures only. Your open place and checkout are not touched.
@@ -26,7 +26,7 @@ from studio_mcp import Studio, StudioError
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 STUDIO_APP = "/Applications/RobloxStudio.app"
-SCENARIOS = ("solo", "coop", "lose")
+SCENARIOS = ("solo", "lose", "gacha", "coop")
 TIMEOUT = 200
 
 # Rojo-built places miss these defaults of a place created in Studio. Deferred signals matter most: with immediate ones
@@ -148,6 +148,9 @@ def play(studio, scenario, shots):
 
 
 def report(scenario, res, verbose):
+    if not res["Checks"]:
+        print(f"SKIP {scenario}: not in this ref")
+        return True
     failed = [c for c in res["Checks"] if not c[1]]
     ok = not failed and not res["Errors"]
     total = len(res["Checks"])
@@ -168,7 +171,7 @@ def report(scenario, res, verbose):
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # still closes the test windows
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("scenarios", nargs="*", metavar="scenario", help="solo, coop, lose (default: all)")
+    ap.add_argument("scenarios", nargs="*", metavar="scenario", help="solo, lose, gacha, coop (default: all)")
     ap.add_argument("--ref", help="git ref to test instead of the working tree")
     ap.add_argument("-v", "--verbose", action="store_true", help="list passing checks and warnings too")
     opts = ap.parse_args()
@@ -178,8 +181,8 @@ def main():
 
     out = Path(tempfile.mkdtemp(prefix="smoke-"))
     place = build(opts.ref, out)
-    # solo gets a window; the shorter two share another, so a full run takes about as long as solo.
-    lanes = [[s for s in lane if s in scenarios] for lane in (["solo"], ["lose", "coop"])]
+    # Two windows, two scenarios each: about two minutes in total.
+    lanes = [[s for s in lane if s in scenarios] for lane in (["solo", "lose"], ["gacha", "coop"])]
     lanes = [lane for lane in lanes if lane]
     if len(lanes) > 1 and free_gb() < 9:
         lanes = [sum(lanes, [])]  # low on memory: one window at a time
@@ -191,7 +194,7 @@ def main():
                 res = play(studio, scenario, out)
                 with lock:
                     verdicts.append(report(scenario, res, opts.verbose))
-            except (StudioError, ValueError) as e:
+            except (StudioError, ValueError, OSError) as e:
                 with lock:
                     verdicts.append(False)
                     print(f"FAIL {scenario}: {e}")

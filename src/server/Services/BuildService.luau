@@ -5,6 +5,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Abilities = require(Shared.Config.Abilities) :: { [string]: any }
 local Towers = require(Shared.Config.Towers)
 local Net = require(Shared.Net)
 local RemoteGuard = require(script.Parent.Parent.Util.RemoteGuard)
@@ -38,15 +39,23 @@ local BuildService = {}
 
 local services: { [string]: any }
 local spots: { [string]: Spot } = {}
+local effects: { [string]: any } = {}
 local notify: RemoteEvent
+local heroFx: RemoteEvent
 local folder: Folder
 
 function BuildService:Init(registry: { [string]: any })
 	services = registry
+	for _, mod in script.Parent.Parent.Effects:GetChildren() do
+		if mod:IsA("ModuleScript") then
+			effects[mod.Name] = require(mod) :: any
+		end
+	end
 end
 
 function BuildService:Start()
 	notify = Net.event("Notify")
+	heroFx = Net.event("HeroFx")
 	folder = Instance.new("Folder")
 	folder.Name = "Structures"
 	folder.Parent = workspace
@@ -271,6 +280,28 @@ local function tracer(from: Vector3, to: Vector3)
 	Debris:AddItem(p, 0.08)
 end
 
+-- Variant towers: run the level's OnHit ability (Config.Abilities) on the enemy just hit.
+function BuildService:_onHit(spot: Spot, origin: Vector3, target: Instance, abilityId: string)
+	local def = Abilities[abilityId]
+	local effect = def and effects[def.Effect]
+	if not effect then
+		warn(`[BuildService] {spot.StructureId} OnHit: unknown ability {abilityId}`)
+		return
+	end
+	effect.apply({
+		Combat = services.CombatService,
+		Source = spot.Model,
+		Origin = origin,
+		Position = services.CombatService.positionOf(target),
+		Target = target,
+		DamageMult = 1,
+		Key = abilityId,
+		Fx = function(data)
+			heroFx:FireAllClients(def.VFX or abilityId, data)
+		end,
+	}, def.Params)
+end
+
 function BuildService:_towerTick()
 	if services.MatchService:GetPhase() ~= "Night" then
 		return
@@ -288,7 +319,10 @@ function BuildService:_towerTick()
 				if target then
 					spot.NextAttack = now + 1 / stats.AttackRate
 					tracer(origin, combat.positionOf(target.Instance))
-					combat:Damage(target.Instance, stats.Damage, spot.Model)
+					local killed = combat:Damage(target.Instance, stats.Damage, spot.Model)
+					if stats.OnHit and not killed then
+						self:_onHit(spot, origin, target.Instance, stats.OnHit.Ability)
+					end
 				end
 			end
 		end

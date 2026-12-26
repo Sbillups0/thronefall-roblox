@@ -1,7 +1,8 @@
 --!strict
 -- Smoke-test service. smoke.py adds it to Services/ in a throwaway place; it never ships. Runs one scenario against the
 -- live services, drives clients through SmokePuppet and returns the checks through StudioTestService:EndTest.
--- Scenarios: solo (win Meadow, all M1-M4 features), coop (2 players win Meadow), lose (Keep falls).
+-- Scenarios: solo (build, command, fight and win Meadow), coop (2 players win Meadow), lose (Keep falls),
+-- gacha (rolls, policy, inventory, variant tower).
 local HttpService = game:GetService("HttpService")
 local LogService = game:GetService("LogService")
 local Players = game:GetService("Players")
@@ -332,8 +333,8 @@ local function gachaChecks(p: Player)
 	fire(p, "RequestBuild", "N_Tower1", "FlameArcherTower")
 	check("locked variant refused", spot("N_Tower1"):GetAttribute("StructureId") == "", "built")
 	S.InventoryService:Grant(p, "FlameArcherTower")
+	S.EconomyService:AddIncome(100)
 	build(p, "N_Tower1", "FlameArcherTower")
-	S.InventoryService:Grant(p, "Frostbow")
 end
 
 -- Nights ---------------------------------------------------------------------------
@@ -360,9 +361,6 @@ local function solo(p: Player)
 	buildChecks(p)
 	troopChecks(p)
 	local m4 = S.InventoryService.Owns ~= nil
-	if m4 then
-		gachaChecks(p)
-	end
 
 	-- smoke.py sees this attribute and holds the real key, which covers the HUD's input path.
 	workspace:SetAttribute("SmokeKey", "N")
@@ -433,6 +431,9 @@ local function solo(p: Player)
 	)
 
 	-- Night 2: Frostbow (ranged, slow).
+	if m4 then
+		S.InventoryService:Grant(p, "Frostbow")
+	end
 	fire(p, "EquipItem", "Frostbow")
 	check("equip Frostbow", ask(p, "state").Hero.Loadout.Weapon == "Frostbow", "HeroState not updated")
 	if m4 then
@@ -497,15 +498,6 @@ local function solo(p: Player)
 	fire(p, "HeroAbility", 1, Vector3.zero)
 	fire(p, "HeroAbility", 2, rootOf(p) and (rootOf(p) :: BasePart).Position or Vector3.zero)
 	check("abilities deal damage", heroHit("Ability", p.Character), "no ability hits")
-	if m4 then
-		check("FlameArcherTower burns", waitFor(NIGHT_LIMIT, function()
-			return dealt(function(d)
-				return d.Kind == "DoT"
-			end) or phase() ~= "Night"
-		end) and dealt(function(d)
-			return d.Kind == "DoT"
-		end), "no burn damage")
-	end
 	clearNight(3)
 	check("match won", phase() == "Won", phase())
 	task.wait(0.3)
@@ -521,6 +513,25 @@ local function solo(p: Player)
 	end
 end
 
+local function gacha(p: Player)
+	if not S.InventoryService.Owns then
+		return -- ref from before M4; smoke.py reports a run without checks as skipped
+	end
+	boot(p)
+	gachaChecks(p)
+	goTo(p, Vector3.new(0, 0, 60))
+	startNight({ p })
+	local function by(kind: string?): () -> boolean
+		return function()
+			return dealt(function(d)
+				return d.SourceName == "FlameArcherTower_N_Tower1" and d.Kind == kind
+			end)
+		end
+	end
+	check("FlameArcherTower shoots", waitFor(20, by(nil)), "no hits")
+	check("FlameArcherTower burns", waitFor(3, by("DoT")), "no burn damage")
+end
+
 local function coop(a: Player, b: Player)
 	boot(a)
 	boot(b)
@@ -530,6 +541,7 @@ local function coop(a: Player, b: Player)
 	fire(b, "TroopCommand", squad, "Follow")
 	check("can't command a teammate's squad", rejected("TroopCommand"), "accepted")
 	for night = 1, Levels.Meadow.Nights do
+		local startKills = kills
 		for _, p in { a, b } do
 			fire(p, "EquipItem", "Stormcaller")
 			ask(p, "fight", true, 3)
@@ -548,7 +560,6 @@ local function coop(a: Player, b: Player)
 		for _, g in Waves.Meadow[night] do
 			count += math.floor(g.Count * Scaling.EnemyCountMult[2] + 0.5)
 		end
-		local startKills = kills
 		clearNight(night)
 		check(
 			`night {night} scales to 2 players`,
@@ -645,6 +656,8 @@ function SmokeProbe:Start()
 				coop(list[1], list[2])
 			elseif scenario == "lose" then
 				lose(list[1])
+			elseif scenario == "gacha" then
+				gacha(list[1])
 			else
 				solo(list[1])
 			end
