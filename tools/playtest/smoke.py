@@ -181,8 +181,8 @@ def main():
 
     out = Path(tempfile.mkdtemp(prefix="smoke-"))
     place = build(opts.ref, out)
-    # Two windows, two scenarios each: about two minutes in total.
-    lanes = [[s for s in lane if s in scenarios] for lane in (["solo", "lose"], ["gacha", "coop"])]
+    # Two windows side by side: about two minutes in total. The nights run in real time.
+    lanes = [[s for s in lane if s in scenarios] for lane in (["solo"], ["lose", "gacha", "coop"])]
     lanes = [lane for lane in lanes if lane]
     if len(lanes) > 1 and free_gb() < 9:
         lanes = [sum(lanes, [])]  # low on memory: one window at a time
@@ -212,7 +212,9 @@ def main():
     finally:
         for studio, pid in windows:
             studio.close()
-            os.kill(int(pid), signal.SIGKILL)  # only the windows opened above; a polite quit waits on a save prompt
+# Only the windows opened above. SIGKILL because a polite quit waits on a save prompt.
+            os.kill(int(pid), signal.SIGKILL)
+            subprocess.run(["pkill", "-9", "-f", "--", f"-editpid {pid} "])  # co-op test server left by that window
     if all(verdicts):
         shutil.rmtree(out)
     else:

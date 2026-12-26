@@ -4,3 +4,4 @@
 sourcemap.json
 Packages/
 .DS_Store
+__pycache__/

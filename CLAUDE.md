@@ -32,5 +32,7 @@ Thronefall-style day/night tower defense + hero combat + troop commands + gacha.
 - Targeted edits; never rewrite or re-print whole files unless creating them.
 - Don't explore the repo broadly. Read only files relevant to the task; ask if unsure where something lives.
 - Don't run the Studio MCP unless asked or a bug can't be diagnosed from code.
+  Exception: run `python3 tools/playtest/smoke.py` once per gameplay PR (`--ref <branch>` tests another branch; add a
+  scenario name to run just that one). It prints failures only; extend `SmokeProbe.luau` when a PR adds a mechanic.
 - Prefer data-driven configs (ModuleScript tables) over new code for content.
 - User is a CS senior focused on game design: skip beginner explanations.
